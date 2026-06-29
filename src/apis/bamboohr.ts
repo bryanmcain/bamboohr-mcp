@@ -123,8 +123,22 @@ function parseTimeOffXML(xmlString: string): ITimeOffRequest[] {
   const jsonObj = parseXML(xmlString);
 
   const timeOffRequests: ITimeOffRequest[] = [];
-  jsonObj.calendar.item.forEach((item: any) => {
-    const requestId = item["request"]["@_id"];
+
+  // fast-xml-parser returns a single object (not an array) when there is one
+  // <item>, and omits the key entirely when the calendar is empty.
+  const rawItems = jsonObj?.calendar?.item;
+  const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
+
+  items.forEach((item: any) => {
+    // The whos_out calendar mixes item types. Only "timeOff" items carry the
+    // <request>/<employee> nodes; "holiday" items have a <holiday> node and no
+    // employee, so skip anything without an employee to avoid dereferencing
+    // undefined.
+    if (!item || !item["employee"]) {
+      return;
+    }
+
+    const requestId = item["request"]?.["@_id"];
     const employeeName = item["employee"]["#text"];
     const startDate = item["start"];
     const endDate = item["end"];
