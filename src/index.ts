@@ -12,20 +12,23 @@ import {
 } from "./apis/bamboohr";
 import { getBamboohrConfig } from "./apis/bamboohrConfig";
 
-const server = new McpServer({
-  name: "bamboohr-mcp",
-  version: "1.0.0",
-  description: "BambooHR MCP Server",
-  capabilities: {
-    resources: {},
-    tools: {},
+const server = new McpServer(
+  {
+    name: "bamboohr-mcp",
+    version: "1.0.0",
   },
-});
+  {
+    capabilities: {
+      resources: {},
+      tools: {},
+    },
+  }
+);
 
 const envOr = (val: string | undefined, envName: string) =>
   val ?? process.env[envName];
 
-console.log(
+console.error(
   "BambooHR config companyDomain:",
   getBamboohrConfig().companyDomain
 );
